@@ -183,3 +183,40 @@ test.describe('404 handling', () => {
     expect(resp!.status()).toBeGreaterThanOrEqual(400);
   });
 });
+
+test.describe('Video facades (lite-embed)', () => {
+  const VIDEO_PAGES = [
+    { path: '/index.html', count: 1 },
+    { path: '/residential.html', count: 1 },
+    { path: '/commercial.html', count: 1 },
+    { path: '/pool.html', count: 1 },
+    { path: '/technical.html', count: 2 },
+  ];
+
+  for (const p of VIDEO_PAGES) {
+    test(`${p.path}: poster loads and click injects YouTube iframe`, async ({ page }) => {
+      await page.goto(p.path, { waitUntil: 'load' });
+
+      const facades = page.locator('.ytlite');
+      await expect(facades).toHaveCount(p.count);
+
+      const first = facades.first();
+      await expect(first).toHaveAttribute('role', 'button');
+
+      // Poster image is local and actually rendered.
+      const posterOk = await first
+        .locator('img')
+        .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
+      expect(posterOk, `poster failed to load on ${p.path}`).toBe(true);
+
+      // No iframe should exist until the user clicks (lazy by design).
+      await expect(page.locator('iframe')).toHaveCount(0);
+
+      // Clicking the facade injects the real YouTube player.
+      await first.click();
+      await expect(
+        page.locator('iframe[src*="youtube-nocookie.com/embed"]').first(),
+      ).toBeAttached({ timeout: 4000 });
+    });
+  }
+});

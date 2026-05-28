@@ -39,3 +39,20 @@ window.addEventListener('load',()=>setTimeout(()=>{
   document.querySelectorAll('.reveal:not(.in)').forEach(el=>el.classList.add('in'));
   fillGauge();
 },1400));
+
+// Lite YouTube facade: load the real player only on click/Enter
+document.querySelectorAll('.ytlite').forEach(el=>{
+  const play=()=>{
+    const id=el.dataset.id;
+    const ifr=document.createElement('iframe');
+    ifr.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';
+    ifr.title=el.getAttribute('aria-label')||'Video';
+    ifr.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    ifr.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+    ifr.allowFullscreen=true;
+    el.replaceWith(ifr);
+    ifr.focus();
+  };
+  el.addEventListener('click',play);
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play();}});
+});
