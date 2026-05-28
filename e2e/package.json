@@ -1,0 +1,13 @@
+{
+  "name": "aqua-rex-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright E2E suite for the Aqua-Rex static marketing site",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

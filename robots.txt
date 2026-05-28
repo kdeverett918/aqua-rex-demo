@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kdeverett918.github.io/aqua-rex-demo/sitemap.xml
+
